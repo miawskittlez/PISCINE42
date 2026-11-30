@@ -1,0 +1,199 @@
+RUSH02 - FUNCTION REFERENCE
+===========================
+
+1. PROGRAM ENTRY AND ARGUMENT HANDLING
+
+main (main.c)
+Signature: int main(int argc, char **argv)
+Starts the program. It validates the command-line arguments and number, loads
+the dictionary, converts the number, frees the dictionary, and returns success
+or an error status.
+
+get_arguments (main.c)
+Signature: int get_arguments(int argc, char **argv, char **path, char **number)
+With two arguments, it uses "numbers.dict" and the supplied number. With three
+arguments, it uses the first as the dictionary path and the second as the
+number. It rejects any other argument count.
+
+is_number (main.c)
+Signature: int is_number(char *number)
+Checks that the number is not empty and contains only ASCII digits ('0' to
+'9').
+
+
+2. DICTIONARY FILE LOADING
+
+dict_load (dict_read.c)
+Signature: int dict_load(char *path, char **dict)
+Opens the dictionary file, reads all of it into memory, validates its format,
+and adds a terminating null byte. It stores the resulting buffer through dict.
+
+read_file (dict_read.c)
+Signature: int read_file(int fd, char **data, int *length, int *capacity)
+Initializes a 1024-byte read buffer, calls read_all, closes the file descriptor,
+and releases the buffer if reading or closing fails.
+
+read_all (dict_read.c)
+Signature: int read_all(int fd, char **data, int *length, int *capacity)
+Repeatedly reads from a file descriptor. It grows the buffer whenever the
+current capacity is full and returns success after end-of-file is reached.
+
+ft_grow (dict_read.c)
+Signature: char *ft_grow(char *data, int length, int new_size)
+Allocates a larger buffer, copies the existing bytes into it, and frees the old
+buffer. It returns NULL if allocation fails.
+
+
+3. DICTIONARY VALIDATION
+
+dict_valid (dict.c)
+Signature: int dict_valid(char *dict, int length)
+Validates every line in the loaded dictionary. It rejects embedded null bytes
+and sends each line to dict_line_valid for detailed checking.
+
+dict_line_valid (dict.c)
+Signature: int dict_line_valid(char *line, int length)
+Checks one dictionary line. The line must begin with digits for the key,
+contain a colon, and contain only printable ASCII characters from the colon to
+the end of the value.
+
+
+4. DICTIONARY LOOKUP
+
+dict_find (dict.c)
+Signature: int dict_find(char *dict, char *key, char **value, int *length)
+Looks up an ordinary number key. It stores the value pointer and value length
+for use by the conversion functions.
+
+dict_find_power (dict.c)
+Signature: int dict_find_power(char *dict, int power, char **value, int *length)
+Looks up a power-of-ten key such as 100, 1000, or 1000000. It converts the
+power index into the dictionary key format and returns the matching value.
+
+find_entry (dict_lookup.c)
+Signature: int find_entry(char *dict, char *key, int power, char **value)
+Searches each dictionary line. For ordinary keys it compares the key text; for
+powers it verifies the key has the correct number pattern. It returns the value
+length on success or zero on failure.
+
+key_matches (dict_lookup.c)
+Signature: int key_matches(char *dict, int start, int end, char *key)
+Compares one dictionary key with the requested key while ignoring leading zeros
+at both ends.
+
+power_matches (dict_lookup.c)
+Signature: int power_matches(char *dict, int start, int end, int power)
+Checks whether a dictionary key represents a power of ten. It expects one "1"
+followed by exactly three zeros for each power level.
+
+entry_key_end (dict_lookup.c)
+Signature: int entry_key_end(char *dict, int start, int end)
+Finds the end of the numeric key section on a dictionary line.
+
+get_value (dict_lookup.c)
+Signature: int get_value(char *dict, int *bounds, char **value)
+Locates the text after the colon in a dictionary line, removes surrounding
+spaces, sets the value pointer, and returns the value length plus one.
+
+
+5. NUMBER CHECKING
+
+check_number (check_number.c)
+Signature: int check_number(char *number, char *dict)
+Checks the complete number before conversion. It verifies every three-digit
+group and the power name required for each group.
+
+check_group (check_number.c)
+Signature: int check_group(char *number, char *dict, int *state)
+Checks one three-digit group by verifying that all required words below 1000
+exist in the dictionary and that the group power exists when applicable.
+
+
+6. NUMBER SPLITTING AND NUMBER-TO-KEY HELPERS
+
+number_key (number_helpers.c)
+Signature: void number_key(int number, char *key)
+Converts a small integer, such as 21 or 100, into the text key used in the
+dictionary. It reverses and then restores digits to produce normal left-to-right
+text.
+
+get_group (number_helpers.c)
+Signature: int get_group(char *number, int *position, int size)
+Reads the next group of one to three digits from the number string and converts
+it to an integer.
+
+has_number (number_helpers.c)
+Signature: int has_number(char *dict, int number)
+Checks whether an exact integer key exists in the dictionary.
+
+has_under_1000 (number_helpers.c)
+Signature: int has_under_1000(char *dict, int number)
+Checks whether all dictionary entries needed to write a number below 1000
+exist, including hundreds, tens, and units.
+
+
+7. CONVERSION AND TEXT OUTPUT
+
+convert_and_print (convert_groups.c)
+Signature: int convert_and_print(char *number, char *dict)
+Coordinates conversion of the whole number. It removes leading zeros, checks
+the number, handles a value of zero, prints the remaining groups, and ends the
+output with a newline.
+
+print_groups (convert_groups.c)
+Signature: int print_groups(char *number, char *dict, int *first)
+Splits the number into three-digit groups and prints each group together with
+its corresponding power word.
+
+print_group (convert_groups.c)
+Signature: int print_group(char *number, char *dict, int *state)
+Processes and prints one three-digit group, choosing a separator and finding
+the power word for that group.
+
+print_under_1000 (convert_words.c)
+Signature: int print_under_1000(char *dict, int number, char *separator, int *first)
+Writes an integer below 1000 using the dictionary. It handles hundreds, tens,
+hyphenated values, and "and" where the Rush02 formatting requires it.
+
+print_number_word (convert_words.c)
+Signature: int print_number_word(char *dict, int number, char *separator, int *first)
+Converts a small integer to a dictionary key and prints the matching word.
+
+print_word (convert_words.c)
+Signature: int print_word(char *dict, char *key, char *separator, int *first)
+Finds a dictionary value for a key, prints an optional separator before it, and
+updates the first-word state.
+
+print_power (convert_words.c)
+Signature: int print_power(char *dict, int power, int *first)
+Looks up and prints the word for a power of ten, such as "hundred", "thousand",
+or "million".
+
+has_later_number (convert_words.c)
+Signature: int has_later_number(char *number, int position, int length)
+Checks whether any nonzero digit remains after the current position. This helps
+print_group decide which separator to use.
+
+
+8. LOW-LEVEL OUTPUT AND CLEANUP
+
+write_text (dict_output.c)
+Signature: int write_text(char *text, int length)
+Writes exactly length bytes to standard output, continuing after partial
+writes. It returns failure if writing is no longer possible.
+
+dict_free (dict_output.c)
+Signature: void dict_free(char *dict)
+Frees the memory buffer containing the loaded dictionary.
+
+
+9. BASIC STRING AND INTEGER HELPERS
+
+ft_strlen (ft_strlen.c)
+Signature: int ft_strlen(char *str)
+Returns the number of characters before the terminating null byte.
+
+ft_atoi (ft_atoi.c)
+Signature: int ft_atoi(char *str)
+Skips whitespace and leading '+' or '-' characters, converts a leading digit
+sequence to an integer, and applies the accumulated sign.
