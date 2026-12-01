@@ -1,6 +1,6 @@
 # PISCINE42
 
-**Written:** December 1, 2026
+**UPDATED:** December 1, 2026
 
 This repository contains my work from the 42 Piscine. It includes C exercises,
 shell exercises, and Rush projects.
